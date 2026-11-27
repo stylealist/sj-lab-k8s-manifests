@@ -56,6 +56,27 @@ spec:
                   name: {{ .Values.db.secretName }}
                   key: {{ .Values.db.passwordKey }}
                   optional: true
+            # 카카오톡 "나에게 보내기" 알림. 주소·방식은 차트 값, **키는 Secret 에서만** 받는다.
+            # optional: true — Secret 이 없어도 Pod 는 뜨고 이 기능만 꺼진다
+            # (GET /estate/member/kakao/status 가 configured:false 로 답한다).
+            - name: KAKAO_SITE_URL
+              value: {{ .Values.kakao.siteUrl | quote }}
+            - name: KAKAO_PROMPT
+              value: {{ .Values.kakao.prompt | quote }}
+            - name: KAKAO_WATCH_INTERVAL_MS
+              value: {{ .Values.kakao.watchIntervalMs | quote }}
+            - name: KAKAO_REST_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.kakao.secretName }}
+                  key: {{ .Values.kakao.restApiKeyKey }}
+                  optional: true
+            - name: KAKAO_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.kakao.secretName }}
+                  key: {{ .Values.kakao.clientSecretKey }}
+                  optional: true
           ports:
             - containerPort: 8080
           volumeMounts:

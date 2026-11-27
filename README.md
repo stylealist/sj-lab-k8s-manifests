@@ -48,7 +48,7 @@
 | `sj-lab-scheduler` | 공공데이터 수집 배치 | ClusterIP (8080) | 정기 크론 수집 배치 |
 | `sj-lab-authserver` | 중앙 인증 / SSO | ClusterIP (8080) | JWT 발급 및 위임 인증 |
 | `sj-lab-openapi` | 공개 API (카탈로그·중계·키) | ClusterIP (8080) | 게이트웨이 `/open-api/**`. 키 기능은 기본 꺼짐(`apiKey.enabled`) |
-| `sj-lab-estate` | 부동산 실거래 조회 API | ClusterIP (8080) | 게이트웨이 `/estate/**`. estate 스키마 **조회 전용**. DB Secret 이 없어도 뜨고 그때는 조회만 503 |
+| `sj-lab-estate` | 부동산 실거래 조회 API | ClusterIP (8080) | 게이트웨이 `/estate/**`. estate 스키마 **조회 전용**(회원 데이터만 예외로 씀). DB Secret 이 없어도 뜨고 그때는 조회만 503. 카카오 알림 키(`kakao-credentials`)도 선택 — 없으면 알림만 꺼짐 |
 | `fast-api-ai` | Python AI 마이크로서비스 | ClusterIP (80 -> 8000) | Uvicorn 기반 서빙 |
 | `sj-qfieldsync` | 현장 데이터 동기화 워커 | Deployment (단독 백그라운드) | 30초 주기 동기화 프로세스 |
 | `sj-lab-webserver` | NGINX 정적 웹서버 | NodePort (32080) | 정적 웹(허브, 지도) 서빙 |
@@ -75,6 +75,7 @@ spec:
 기밀정보 누락으로 인해 서비스가 불완전하게 동작하는 것을 방지하기 위해 중요도에 따른 엄격한 주입 정책을 적용했습니다:
 - **필수 시크릿 (`auth-jwt-secret`, `ncp-registry-secret`)**: 미주입 시 파드 기동을 강제 차단(`CreateContainerConfigError`)하여 안전하지 않은 기본값으로 서비스가 구동되는 보안 사고를 원천 방지.
 - **선택적 시크릿 (`qfield-credentials`, `auth-demo-credentials`)**: `optional: true` 설정을 적용하여 외부 서비스 계정이 일시적으로 부재하더라도 핵심 API는 정상 작동하고 부가 기능(원격 미디어 중계 등)만 부분 비활성화(503)되도록 설계.
+- **선택적 시크릿 (`kakao-credentials`, 2026-11-27)**: 부동산 서비스의 카카오톡 알림용 앱 키. 없으면 파드·조회·화면은 그대로 동작하고 `GET /estate/member/kakao/status` 가 `configured:false` 로 답해 **알림 기능만** 꺼집니다(화면도 연결 단추를 숨김). 만드는 명령은 `sj-lab/docs/k8s-runbook.md` 의 "4-1. 카카오 알림 키".
 
 ---
 
