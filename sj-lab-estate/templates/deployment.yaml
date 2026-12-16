@@ -77,6 +77,14 @@ spec:
                   name: {{ .Values.kakao.secretName }}
                   key: {{ .Values.kakao.clientSecretKey }}
                   optional: true
+            # 임장 동선 길찾기(TMAP). optional: true — Secret 이 없으면 화면이 직선거리로 보여 준다
+            # (GET /estate/member/route/status 가 ready:false 로 답한다).
+            - name: TMAP_APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.tmap.secretName }}
+                  key: {{ .Values.tmap.appKeyKey }}
+                  optional: true
           ports:
             - containerPort: 8080
           volumeMounts:
