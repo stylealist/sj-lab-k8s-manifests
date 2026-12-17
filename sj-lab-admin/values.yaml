@@ -1,0 +1,35 @@
+image:
+  repository: sj-lab-registry.kr.ncr.ntruss.com/sj-lab-admin
+  # Jenkins 가 빌드 후 올려 커밋하는 값이다. 요청 없이 임의로 내리지 말 것.
+  tag: 1
+  pullSecret: ncp-registry-secret
+
+spring:
+  profile: prod
+
+service:
+  type: ClusterIP
+  port: 8080
+
+env:
+  springProfile: prod
+  springConfigLocation: "classpath:/,file:/app/config/"
+
+# 관리자 조회용 DB 접속(읽기 전용).
+# sj-lab-estate 와 같이 이미 있는 openapi-db-credentials Secret 을 optional 로 공유한다.
+# Secret 이 없어도 Pod 는 뜨고 /admin/status · /admin/services 는 정상 응답한다.
+db:
+  secretName: openapi-db-credentials
+  urlKey: url
+  usernameKey: username
+  passwordKey: password
+  poolSize: 6
+
+# 관리자 허용 계정 목록(ADMIN_USERNAMES, 쉼표 구분).
+# Secret 을 optional 로 참조한다 — 없어도 Pod 는 뜨지만 데이터 API 는 403(ADMIN_NOT_CONFIGURED)으로
+# 안전하게 차단된다. Secret 생성 명령은 sj-lab/docs/k8s-runbook.md 참고.
+adminAccess:
+  secretName: admin-credentials
+  usernamesKey: usernames
+
+fullnameOverride: sj-lab-admin

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 저장소 개요
 
-sj-lab 프로젝트들을 위한 **쿠버네티스 배포 매니페스트(Helm 차트) 전용 저장소**입니다. 애플리케이션 소스 코드는 없고, 최상위 디렉터리 하나가 독립된 Helm 차트 하나에 대응합니다 (`apigateway/`, `dashboard/`, `discoveryserver/`, `fast-api-ai/`, `geoserver/`, `jenkins/`, `mapservice-rest/`, `postgres/`, `postgres-qfield/`, `sj-lab-authserver/`, `sj-lab-openapi/`, `sj-lab-estate/`, `sj-lab-scheduler/`, `sj-lab-webserver/`, `sj-qfieldsync/`, `argocd/`). 차트 간 공용 라이브러리 차트나 umbrella 차트는 없으며, 서로 독립적으로 배포됩니다.
+sj-lab 프로젝트들을 위한 **쿠버네티스 배포 매니페스트(Helm 차트) 전용 저장소**입니다. 애플리케이션 소스 코드는 없고, 최상위 디렉터리 하나가 독립된 Helm 차트 하나에 대응합니다 (`apigateway/`, `dashboard/`, `discoveryserver/`, `fast-api-ai/`, `geoserver/`, `jenkins/`, `mapservice-rest/`, `postgres/`, `postgres-qfield/`, `sj-lab-authserver/`, `sj-lab-openapi/`, `sj-lab-estate/`, `sj-lab-admin/`, `sj-lab-scheduler/`, `sj-lab-webserver/`, `sj-qfieldsync/`, `argocd/`). 차트 간 공용 라이브러리 차트나 umbrella 차트는 없으며, 서로 독립적으로 배포됩니다.
 
 ArgoCD가 이 저장소를 GitOps 소스로 사용해 클러스터에 동기화합니다(`automated.selfHeal: true`, `automated.prune: true`). Jenkins CI가 각 서비스 이미지를 빌드한 뒤 해당 차트의 `values.yaml`에 있는 `image.tag`를 자동으로 올려서 커밋합니다 (예: 커밋 메시지 `Update sj-qfieldsync image tag to 2 from Jenkins`). **이 자동 커밋 패턴 때문에 `image.tag`는 Jenkins가 관리하는 값으로 취급하고, 별도 요청 없이 임의로 낮추거나 되돌리지 마세요.**
 
@@ -64,6 +64,7 @@ helm template <chart-dir> | kubectl apply --dry-run=server -f -
 | `postgres` | `postgis/postgis` | NodePort 30017 | DB `sjlab`, hostPath 볼륨 |
 | `postgres-qfield` | `postgis/postgis` | NodePort 30019 | DB `qfield`, hostPath 볼륨 |
 | `sj-lab-estate` | `sj-lab-registry/sj-lab-estate` | ClusterIP 8080 | Spring. 부동산 실거래 조회(estate 스키마 읽기 전용). `estate-db-credentials` Secret 을 **optional** 로 참조 — 없어도 뜨고 조회만 503(서비스가 그렇게 설계됨) |
+| `sj-lab-admin` | `sj-lab-registry/sj-lab-admin` | ClusterIP 8080 | Spring. 관리자 페이지 조회 API(읽기 전용). `openapi-db-credentials` 와 `admin-credentials`(`ADMIN_USERNAMES`) Secret 을 **optional** 로 참조 |
 | `sj-lab-openapi` | `sj-lab-registry/sj-lab-openapi` | ClusterIP 8080 | Spring. 공개 API — 데이터는 mapservice-rest 중계. `apiKey.enabled=true` 로 켤 때만 `openapi-db-credentials` Secret 필요(없으면 기동 실패) |
 | `sj-lab-scheduler` | `sj-lab-registry/sj-lab-scheduler` | ClusterIP 8080 | Spring |
 | `sj-lab-webserver` | `nginx` | NodePort 32080 | hostPath로 정적 컨텐츠/인증서 마운트 |

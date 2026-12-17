@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "sj-lab-admin.fullname" . }}
+  labels:
+    app: {{ include "sj-lab-admin.name" . }}
+  annotations:
+    configmap-checksum: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    service-checksum: {{ include (print $.Template.BasePath "/service.yaml") . | sha256sum }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ include "sj-lab-admin.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "sj-lab-admin.name" . }}
+    spec:
+      imagePullSecrets:
+        - name: {{ .Values.image.pullSecret }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: {{ .Values.env.springProfile }}
+            - name: SPRING_CONFIG_LOCATION
+              value: {{ .Values.env.springConfigLocation }}
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Duser.timezone=Asia/Seoul -XX:-UseBASE64Intrinsics"
+            - name: ADMIN_DB_POOL_SIZE
+              value: {{ .Values.db.poolSize | quote }}
+            # DB 접속값은 Secret 에서만 받는다(optional: true — 없어도 Pod 는 뜨고 /admin/status 는 응답).
+            - name: ADMIN_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.db.secretName }}
+                  key: {{ .Values.db.urlKey }}
+                  optional: true
+            - name: ADMIN_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.db.secretName }}
+                  key: {{ .Values.db.usernameKey }}
+                  optional: true
+            - name: ADMIN_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.db.secretName }}
+                  key: {{ .Values.db.passwordKey }}
+                  optional: true
+            # 관리자 허용 계정 목록(쉼표 구분). optional: true — 없으면 데이터 API 는 403 으로 차단된다.
+            - name: ADMIN_USERNAMES
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.adminAccess.secretName }}
+                  key: {{ .Values.adminAccess.usernamesKey }}
+                  optional: true
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: config-volume
+              mountPath: /app/config
+      volumes:
+        - name: config-volume
+          configMap:
+            name: {{ include "sj-lab-admin.fullname" . }}-config
