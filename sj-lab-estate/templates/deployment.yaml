@@ -85,6 +85,14 @@ spec:
                   name: {{ .Values.tmap.secretName }}
                   key: {{ .Values.tmap.appKeyKey }}
                   optional: true
+            # 대중교통 길찾기(공공데이터포털 서울 환승경로, 2026-12-17). optional: true — Secret 이 없으면
+            # 화면이 카카오맵 · 네이버지도로 넘긴다(GET /estate/member/route/status 의 transit_ready:false).
+            - name: SEOUL_TRANSIT_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.transit.secretName }}
+                  key: {{ .Values.transit.serviceKeyKey }}
+                  optional: true
           ports:
             - containerPort: 8080
           volumeMounts:

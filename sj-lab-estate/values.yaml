@@ -78,4 +78,11 @@ tmap:
   secretName: tmap-credentials
   appKeyKey: appKey
 
+# 대중교통 길찾기(2026-12-17). 공공데이터포털 "서울특별시_대중교통환승경로 조회 서비스" 키.
+# 무료 · 하루 1,000건 · 수도권만. Secret 이 없어도 Pod 는 뜨고 대중교통만 다른 지도로 넘긴다.
+# Secret 만드는 명령은 sj-lab/docs/k8s-runbook.md 의 "대중교통 키" 항목. **값을 여기에 적지 말 것.**
+transit:
+  secretName: transit-credentials
+  serviceKeyKey: serviceKey
+
 fullnameOverride: sj-lab-estate
