@@ -31,5 +31,12 @@ auth:
     secretName: auth-demo-credentials
     usernameKey: username
     passwordKey: password
+  # 회원가입 본인 확인(카카오, 2026-12-18). 임장 노트 알림과 같은 Secret(kakao-credentials)을 같이 쓴다.
+  # 없으면 파드는 뜨고 가입만 닫힌다(503). 그 카카오 앱의 Redirect URI 에 redirectUri 가 등록돼 있어야 한다.
+  kakao:
+    secretName: kakao-credentials
+    restApiKeyKey: restApiKey
+    clientSecretKey: clientSecret
+    redirectUri: https://api.sj-lab.co.kr/auth/login.html
 
 fullnameOverride: sj-lab-authserver

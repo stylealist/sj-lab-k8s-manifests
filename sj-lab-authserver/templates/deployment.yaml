@@ -55,6 +55,21 @@ spec:
                   name: {{ .Values.auth.demo.secretName }}
                   key: {{ .Values.auth.demo.passwordKey }}
                   optional: true
+            # 회원가입 카카오 본인 확인 — 없으면 가입만 닫힌다(503)
+            - name: KAKAO_REST_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.auth.kakao.secretName }}
+                  key: {{ .Values.auth.kakao.restApiKeyKey }}
+                  optional: true
+            - name: KAKAO_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.auth.kakao.secretName }}
+                  key: {{ .Values.auth.kakao.clientSecretKey }}
+                  optional: true
+            - name: AUTH_KAKAO_REDIRECT_URI
+              value: {{ .Values.auth.kakao.redirectUri | quote }}
           ports:
             - containerPort: 8080
           volumeMounts:
