@@ -51,13 +51,8 @@ spec:
                   name: {{ .Values.db.secretName }}
                   key: {{ .Values.db.passwordKey }}
                   optional: true
-            # 관리자 허용 계정 목록(쉼표 구분). optional: true — 없으면 데이터 API 는 403 으로 차단된다.
-            - name: ADMIN_USERNAMES
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.adminAccess.secretName }}
-                  key: {{ .Values.adminAccess.usernamesKey }}
-                  optional: true
+            # 관리자 판정은 QFieldCloud 조직 admin 역할로 한다(로그인 서버 /auth/me 의 qfc_org_admin).
+            # 2026-12-18 전에 쓰던 admin-credentials Secret(ADMIN_USERNAMES)은 더 이상 읽지 않는다.
           ports:
             - containerPort: 8080
           volumeMounts:

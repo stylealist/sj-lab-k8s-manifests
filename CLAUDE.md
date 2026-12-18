@@ -64,7 +64,7 @@ helm template <chart-dir> | kubectl apply --dry-run=server -f -
 | `postgres` | `postgis/postgis` | NodePort 30017 | DB `sjlab`, hostPath 볼륨 |
 | `postgres-qfield` | `postgis/postgis` | NodePort 30019 | DB `qfield`, hostPath 볼륨 |
 | `sj-lab-estate` | `sj-lab-registry/sj-lab-estate` | ClusterIP 8080 | Spring. 부동산 실거래 조회(estate 스키마 읽기 전용). `estate-db-credentials` Secret 을 **optional** 로 참조 — 없어도 뜨고 조회만 503(서비스가 그렇게 설계됨) |
-| `sj-lab-admin` | `sj-lab-registry/sj-lab-admin` | ClusterIP 8080 | Spring. 관리자 페이지 조회 API(읽기 전용). `openapi-db-credentials` 와 `admin-credentials`(`ADMIN_USERNAMES`) Secret 을 **optional** 로 참조 |
+| `sj-lab-admin` | `sj-lab-registry/sj-lab-admin` | ClusterIP 8080 | Spring. 관리자 페이지 조회 API(읽기 전용). `openapi-db-credentials` Secret 을 **optional** 로 참조. 관리자 판정은 QFieldCloud 조직 admin 역할(로그인 서버가 확인)이라 계정 목록 Secret 이 없다 |
 | `sj-lab-openapi` | `sj-lab-registry/sj-lab-openapi` | ClusterIP 8080 | Spring. 공개 API — 데이터는 mapservice-rest 중계. `apiKey.enabled=true` 로 켤 때만 `openapi-db-credentials` Secret 필요(없으면 기동 실패) |
 | `sj-lab-scheduler` | `sj-lab-registry/sj-lab-scheduler` | ClusterIP 8080 | Spring |
 | `sj-lab-webserver` | `nginx` | NodePort 32080 | hostPath로 정적 컨텐츠/인증서 마운트 |
