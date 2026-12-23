@@ -96,6 +96,16 @@ spec:
   DB(`postgres` · `postgres-qfield`) · `jenkins` 는 한도를 걸면 DB 가 죽거나 빌드가 실패할 수 있어 아직 두지 않았고,
   `geoserver` 는 이미지 기본값(`EXTRA_JAVA_OPTS`, 최대 힙 1g)으로 이미 묶여 있습니다.
 
+### 4.4 관리자 서버의 쿠버네티스 읽기 권한 (2026-12-23)
+
+관리자 페이지의 "서비스 상태" 탭이 서비스마다 지금 떠 있는 판(이미지 태그) · 가동 시간 · 재시작 · 마지막 종료 이유 ·
+메모리 사용량을 보여 주려고, `sj-lab-admin` 차트가 전용 서비스 계정과 읽기 전용 Role 을 함께 만듭니다(`templates/rbac.yaml`).
+
+- **범위**: 자기 네임스페이스(`sj-lab`) 안의 `pods` · `deployments` · `statefulsets` 와 `metrics.k8s.io` 의 `pods`, `get` · `list` 만.
+  Secret · ConfigMap · 쓰기 동사는 없습니다. ClusterRole 이 아니라 노드 정보는 읽지 않습니다.
+- **주의**: 파드 목록에는 환경변수 값도 함께 옵니다. 관리자 서버는 정해 둔 칸만 골라 담고 env 는 응답에 옮기지 않습니다.
+- **끄기**: `values.yaml` 의 `rbac.create: false`. 그러면 탭은 Eureka 등록 시각만 보여 줍니다.
+
 ## 5. 차트 검증 및 유지보수 가이드
 
 ### 매니페스트 린트 및 렌더링 검증

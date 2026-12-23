@@ -1,0 +1,44 @@
+{{- if .Values.rbac.create }}
+# 배포 · 가동 현황(2026-12-23, 관리자 후보 4번) — 관리자 서버가 자기 네임스페이스의 파드 · Deployment · StatefulSet 과
+# 파드 메모리 사용량을 읽는다. 읽기(get · list)만이고 Secret · ConfigMap 은 넣지 않는다.
+# 파드 목록에는 환경변수 값도 함께 오므로 서버는 정해 둔 칸만 골라 담는다(env 를 응답에 옮기지 않는다).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "sj-lab-admin.fullname" . }}
+  labels:
+    app: {{ include "sj-lab-admin.name" . }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "sj-lab-admin.fullname" . }}-read-workloads
+  labels:
+    app: {{ include "sj-lab-admin.name" . }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets"]
+    verbs: ["get", "list"]
+  # metrics-server 가 없으면 이 줄은 쓰이지 않고 화면의 메모리 사용량만 빈다.
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "sj-lab-admin.fullname" . }}-read-workloads
+  labels:
+    app: {{ include "sj-lab-admin.name" . }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "sj-lab-admin.fullname" . }}-read-workloads
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "sj-lab-admin.fullname" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}
