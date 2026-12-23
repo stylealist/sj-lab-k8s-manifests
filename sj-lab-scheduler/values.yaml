@@ -15,3 +15,17 @@ env:
   springConfigLocation: "classpath:/,file:/app/config/"
 
 fullnameOverride: sj-lab-scheduler
+
+# 메모리 상한(2026-12-23 사용자 요청). 그동안 resources: {} · -Xmx 없음이었는데, 그러면 JVM 이 노드 메모리의 1/4
+# (8GB 노드면 약 2GB)까지 힙을 키울 수 있어 자바 서비스 여럿이 한 노드에서 함께 커지면 노드 전체가 멈췄다
+# (마스터 노드 7.8Gi 중 남은 것 140Mi · 스왑 0, DB 포트 접속 거부). 상한을 두면 넘칠 때 이 파드만 다시 뜬다.
+# limits = 힙 + 메타스페이스 · 코드 캐시 · 스레드 · 직접 메모리 여유(약 250~380Mi). 힙만 늘리고 limits 를 그대로
+# 두면 컨테이너가 OOMKilled 되니 둘을 함께 고칠 것. 수집 배치가 한 번에 수만 건을 들고 적재한다.
+jvm:
+  maxHeap: 512m
+  extraOpts: "-XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -Xss512k -XX:+UseSerialGC"
+resources:
+  requests:
+    memory: 512Mi
+  limits:
+    memory: 896Mi

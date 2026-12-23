@@ -32,7 +32,11 @@ spec:
             # 의 Base64 디코드 인트린식 결함. **패치된 JDK 이미지로 재빌드하면 이 옵션은 빼는 것이 맞다**(Base64 성능).
             # 같은 이름의 환경변수를 따로 또 두면 뒤엣것만 남아 타임존이 날아가므로 한 값에 이어 붙인다.
             - name: JAVA_TOOL_OPTIONS
-              value: "-Duser.timezone=Asia/Seoul -XX:-UseBASE64Intrinsics"
+              value: "-Duser.timezone=Asia/Seoul -XX:-UseBASE64Intrinsics -Xmx{{ .Values.jvm.maxHeap }} {{ .Values.jvm.extraOpts }}"
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - containerPort: 38880
           volumeMounts:

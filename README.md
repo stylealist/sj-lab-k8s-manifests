@@ -80,6 +80,22 @@ spec:
 
 ---
 
+### 4.3 자바 서비스 메모리 상한 (2026-12-23)
+
+자바(Spring) 서비스 8개(`apigateway` · `discoveryserver` · `mapservice-rest` · `sj-lab-admin` · `sj-lab-authserver` ·
+`sj-lab-estate` · `sj-lab-openapi` · `sj-lab-scheduler`)는 `values.yaml` 의 `jvm.maxHeap` 으로 최대 힙(`-Xmx`)을,
+`resources` 로 메모리 요청 · 한도를 정합니다.
+
+- **왜**: 전에는 둘 다 없어서 JVM 이 노드 메모리의 1/4 까지 힙을 키울 수 있었습니다. 8GB 노드에서 자바 서비스
+  여럿이 함께 커지자 노드 메모리가 바닥나(남은 것 140Mi · 스왑 없음) DB 까지 접속을 받지 못하고 노드 전체가 멈췄습니다.
+- **어떻게**: 한도(`limits.memory`) = 힙 + 메타스페이스 · 코드 캐시 · 스레드 · 직접 메모리 여유(250~380Mi).
+  넘치면 그 파드만 다시 뜨고 노드는 버팁니다. 요청(`requests.memory`) 합계는 약 3.4Gi 로, 노드 하나에도 들어가게 잡았습니다.
+- **공통 JVM 옵션**: `-XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -Xss512k -XX:+UseSerialGC`
+  (작은 힙에서는 Serial GC 가 G1 보다 부가 메모리가 적습니다).
+- **현재 한계**: 숫자는 실측 전 어림값입니다. `kubectl top pods` 로 실제 사용량을 본 뒤 조정해야 합니다.
+  DB(`postgres` · `postgres-qfield`) · `jenkins` 는 한도를 걸면 DB 가 죽거나 빌드가 실패할 수 있어 아직 두지 않았고,
+  `geoserver` 는 이미지 기본값(`EXTRA_JAVA_OPTS`, 최대 힙 1g)으로 이미 묶여 있습니다.
+
 ## 5. 차트 검증 및 유지보수 가이드
 
 ### 매니페스트 린트 및 렌더링 검증

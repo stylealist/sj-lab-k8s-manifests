@@ -29,7 +29,7 @@ spec:
             - name: SPRING_CONFIG_LOCATION
               value: {{ .Values.env.springConfigLocation }}
             - name: JAVA_TOOL_OPTIONS
-              value: "-Duser.timezone=Asia/Seoul -XX:-UseBASE64Intrinsics"
+              value: "-Duser.timezone=Asia/Seoul -XX:-UseBASE64Intrinsics -Xmx{{ .Values.jvm.maxHeap }} {{ .Values.jvm.extraOpts }}"
             - name: ADMIN_DB_POOL_SIZE
               value: {{ .Values.db.poolSize | quote }}
             # DB 접속값은 Secret 에서만 받는다(optional: true — 없어도 Pod 는 뜨고 /admin/status 는 응답).
@@ -53,6 +53,10 @@ spec:
                   optional: true
             # 관리자 판정은 QFieldCloud 조직 admin 역할로 한다(로그인 서버 /auth/me 의 qfc_org_admin).
             # 2026-12-18 전에 쓰던 admin-credentials Secret(ADMIN_USERNAMES)은 더 이상 읽지 않는다.
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - containerPort: 8080
           volumeMounts:
