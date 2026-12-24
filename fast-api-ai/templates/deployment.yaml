@@ -38,6 +38,32 @@ spec:
                   fieldPath: status.podIP
             - name: EUREKA_SERVER
               value: {{ .Values.env.EUREKA_SERVER | quote }}
+            # 비슷한 단지 찾기(2026-12-24)가 읽는 실거래 DB. url 은 JDBC 꼴이어도 된다(db/connection.py 가 읽는다).
+            # optional: true — Secret 이 없으면 그 기능만 꺼진다(ready:false, NOT_CONFIGURED).
+            {{- if .Values.db.secretName }}
+            - name: AI_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.db.secretName }}
+                  key: url
+                  optional: true
+            - name: AI_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.db.secretName }}
+                  key: username
+                  optional: true
+            - name: AI_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.db.secretName }}
+                  key: password
+                  optional: true
+            {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - containerPort: 8000 # FastAPI 기본 포트
           volumeMounts:

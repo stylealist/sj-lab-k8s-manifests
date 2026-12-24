@@ -13,4 +13,19 @@ env:
   APP_ENV: prod
   EUREKA_SERVER: https://eureka.sj-lab.co.kr/eureka
 
+# 실거래 DB 읽기 전용 접속(2026-12-24, 비슷한 단지 찾기).
+# sj-lab-estate · 공개 API 와 같은 Secret 을 쓴다(새 Secret 을 만들지 않는다). 키는 url · username · password.
+# optional: true — Secret 이 없어도 Pod 는 뜨고 GET /fast-api-ai/similar/status 가 ready:false(NOT_CONFIGURED) 로 답한다.
+# 서비스는 연결마다 default_transaction_read_only=on 을 걸어 쓰기를 DB 가 거절하게 한다.
+db:
+  secretName: openapi-db-credentials
+
+# 메모리(2026-12-24). 비슷한 단지 색인(단지 2.5 ~ 3만 개 × 특징 12개)과 numpy · scikit-learn 이
+# 로컬 실측 약 250MB 를 쓴다. 색인을 다시 만드는 동안 옛 색인과 새 색인이 잠깐 함께 있다.
+resources:
+  requests:
+    memory: 384Mi
+  limits:
+    memory: 768Mi
+
 fullnameOverride: fast-api-ai
