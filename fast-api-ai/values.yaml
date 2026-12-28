@@ -22,10 +22,14 @@ db:
 
 # 메모리(2026-12-24). 비슷한 단지 색인(단지 2.5 ~ 3만 개 × 특징 12개)과 numpy · scikit-learn 이
 # 로컬 실측 약 250MB 를 쓴다. 색인을 다시 만드는 동안 옛 색인과 새 색인이 잠깐 함께 있다.
+# 2026-12-28 비교 요약(나란히 비교 창의 "한눈에 보기")이 이 Pod 안에서 작은 언어 모델(Qwen3 1.7B Q8_0,
+# 모델 파일 1.8GB)을 llama-server 로 띄운다. 모델 파일을 메모리에 올려 두는 몫(약 1.8GB, 파일 캐시도
+# 컨테이너 메모리로 센다)과 llama-server 자체 약 360MB 가 더해져 768Mi 로는 OOMKilled 가 난다.
+# 사용자가 NCP 노드 메모리를 올려 둔 뒤 정한 값이다(2026-12-24 "3Gi 안팎"). 모델이 안 떠도 표 문장은 나간다.
 resources:
   requests:
-    memory: 384Mi
+    memory: 2560Mi
   limits:
-    memory: 768Mi
+    memory: 3Gi
 
 fullnameOverride: fast-api-ai
